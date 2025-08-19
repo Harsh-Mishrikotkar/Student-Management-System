@@ -15,14 +15,14 @@ class MainWindow(QMainWindow):
         helpMenuItem = self.menuBar().addMenu("&Help")
         editMenuItem = self.menuBar().addMenu("&Edit")
 
-        addStudentAction = QAction("Add Student", self)
+        addStudentAction = QAction(QIcon("icons/add.png"), "Add Student", self)
         addStudentAction.triggered.connect(self.insert)
         fileMenuItem.addAction(addStudentAction)
 
         aboutAction = QAction("About", self)
         helpMenuItem.addAction(aboutAction)
 
-        searchAction = QAction("Search", self)
+        searchAction = QAction(QIcon("icons/search.png"), "Search", self)
         editMenuItem.addAction(searchAction)
         searchAction.triggered.connect(self.search)
 
@@ -31,6 +31,12 @@ class MainWindow(QMainWindow):
         self.table.setHorizontalHeaderLabels(["ID", "Name", "Course", "Mobile"])
         self.table.verticalHeader().setVisible(False)
         self.setCentralWidget(self.table)
+
+        toolbar = QToolBar("Main Toolbar")
+        toolbar.setMovable(True)
+        self.addToolBar(toolbar)
+        toolbar.addAction(addStudentAction)
+        toolbar.addAction(searchAction)
 
     def LoadTable(self):
         connection = sqlite3.connect("database.db")
