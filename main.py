@@ -6,6 +6,14 @@ from PyQt6.QtGui import QAction, QIcon
 import sys
 import sqlite3
 
+class DatabaseConnection:
+    def __init__(self, databaseFile="database.db"):
+        self.databaseFile = databaseFile
+        
+    def connect(self):
+        connection = sqlite3.connect(self.databaseFile)
+        return connection
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -69,7 +77,7 @@ class MainWindow(QMainWindow):
         dialog.exec()
     
     def LoadTable(self):
-        connection = sqlite3.connect("database.db")
+        connection = DatabaseConnection().connect()
         result = connection.execute("SELECT * FROM students")
         self.table.setRowCount(0)
         for rowNumber, rowData in enumerate(result):
@@ -125,7 +133,7 @@ class EditDialog(QDialog):
         self.setLayout(layout)
 
     def updateStudent(self):
-        connection = sqlite3.connect("database.db")
+        connection = DatabaseConnection().connect()
         cursor = connection.cursor()
         cursor.execute("UPDATE students SET name=?, course=?, mobile=? WHERE id=?",
                        (self.studentName.text(),
@@ -164,7 +172,7 @@ class DeleteDialog(QDialog):
         index = mainWindow.table.currentRow()
         studentId = mainWindow.table.item(index, 0).text()
         
-        connection = sqlite3.connect("database.db")
+        connection = DatabaseConnection().connect()
         cursor = connection.cursor()
         cursor.execute("DELETE FROM students WHERE id=?", (studentId,))
         connection.commit()
@@ -209,7 +217,7 @@ class insertDialog(QDialog):
         name = self.studentName.text()
         course = self.courseName.itemText(self.courseName.currentIndex())
         mobile = self.mobileNumber.text()
-        connection = sqlite3.connect("database.db")
+        connection = DatabaseConnection().connect()
         cursor = connection.cursor()
         cursor.execute("INSERT INTO students (name, course, mobile) VALUES (?, ?, ?)",
                        (name, course, mobile))
@@ -222,12 +230,11 @@ class insertDialog(QDialog):
 class AboutDialog(QMessageBox):
     def __init__(self):
         super().__init__()
-        
         self.setWindowTitle("About")
         content = """
-            This is a simple Student Management System built using PyQt6 and SQLite.\n
-            It allows you to add, edit, delete, and search for student records.\n
-            Developed by Harsh Mishrikotkar, during the course of Python Programming.\n
+            This is a simple Student Management System built using PyQt6 and SQLite.
+            It allows you to add, edit, delete, and search for student records.
+            Developed by Harsh Mishrikotkar, during the course of Python Programming.
             Feel free to contribute or modify the code as per your needs.
             """
         self.setText(content)
@@ -253,7 +260,7 @@ class searchDialog(QDialog):
     
     def search(self):
         name = self.studentName.text()
-        connection = sqlite3.connect("database.db")
+        connection = DatabaseConnection().connect()
         cursor = connection.cursor()
         result = cursor.execute("SELECT * FROM students WHERE name LIKE ?", (name,))
         rows = list(result)
