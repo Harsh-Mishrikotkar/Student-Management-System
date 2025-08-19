@@ -10,6 +10,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle("Student Management System")
+        self.setMinimumSize(800, 600)
 
         fileMenuItem = self.menuBar().addMenu("&File")
         helpMenuItem = self.menuBar().addMenu("&Help")
@@ -38,6 +39,33 @@ class MainWindow(QMainWindow):
         toolbar.addAction(addStudentAction)
         toolbar.addAction(searchAction)
 
+        self.statusBar = QStatusBar()
+        self.setStatusBar(self.statusBar)
+
+        self.table.cellClicked.connect(self.clickedCell)
+
+    def clickedCell(self):
+        editButton = QPushButton("Edit")
+        editButton.clicked.connect(self.edit)
+        deleteButton = QPushButton("Delete")
+        deleteButton.clicked.connect(self.delete)
+
+        children = self.findChildren(QPushButton)
+        if children:
+            for i in children:
+                self.statusBar.removeWidget(i)
+
+        
+        self.statusBar.addWidget(editButton)
+        self.statusBar.addWidget(deleteButton)
+    
+    def edit(self):
+        dialog = EditDialog()
+        dialog.exec()
+
+    def delete(self):
+        pass
+    
     def LoadTable(self):
         connection = sqlite3.connect("database.db")
         result = connection.execute("SELECT * FROM students")
@@ -55,6 +83,11 @@ class MainWindow(QMainWindow):
     def search(self):
         dialog = searchDialog()
         dialog.exec()
+
+class EditDialog(QDialog):
+    pass
+
+
 class insertDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
