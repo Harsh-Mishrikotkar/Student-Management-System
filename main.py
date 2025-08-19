@@ -13,6 +13,7 @@ class MainWindow(QMainWindow):
 
         fileMenuItem = self.menuBar().addMenu("&File")
         helpMenuItem = self.menuBar().addMenu("&Help")
+        editMenuItem = self.menuBar().addMenu("&Edit")
 
         addStudentAction = QAction("Add Student", self)
         addStudentAction.triggered.connect(self.insert)
@@ -20,6 +21,10 @@ class MainWindow(QMainWindow):
 
         aboutAction = QAction("About", self)
         helpMenuItem.addAction(aboutAction)
+
+        searchAction = QAction("Search", self)
+        editMenuItem.addAction(searchAction)
+        searchAction.triggered.connect(self.search)
 
         self.table = QTableWidget()
         self.table.setColumnCount(4)
@@ -41,6 +46,9 @@ class MainWindow(QMainWindow):
         dialog = insertDialog(self)
         dialog.exec()
 
+    def search(self):
+        dialog = searchDialog()
+        dialog.exec()
 class insertDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -81,6 +89,39 @@ class insertDialog(QDialog):
         cursor.close()
         connection.close()
         mainWindow.LoadTable()
+
+class searchDialog(QDialog):
+    def __init__(self):
+        super().__init__()
+        self.setWindowTitle("Search Student")
+        self.setFixedWidth(300)
+        self.setFixedHeight(300)
+
+        layout = QVBoxLayout()
+        self.studentName = QLineEdit()
+        self.studentName.setPlaceholderText("Enter Student Name")
+        layout.addWidget(self.studentName)
+
+        button = QPushButton("Search")
+        button.clicked.connect(self.search)
+        layout.addWidget(button)
+
+        self.setLayout(layout)
+    
+    def search(self):
+        name = self.studentName.text()
+        connection = sqlite3.connect("database.db")
+        cursor = connection.cursor()
+        result = cursor.execute("SELECT * FROM students WHERE name LIKE ?", (name,))
+        rows = list(result)
+        print(rows)
+        items = mainWindow.table.findItems(name, Qt.MatchFlag.MatchContains)
+        for i in items:
+            print(i)
+            mainWindow.table.item(i.row(), 1).setSelected(True)
+        
+        cursor.close()
+        connection.close()
 
 app = QApplication(sys.argv)
 mainWindow = MainWindow()
