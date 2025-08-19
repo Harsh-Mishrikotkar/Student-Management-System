@@ -85,7 +85,52 @@ class MainWindow(QMainWindow):
         dialog.exec()
 
 class EditDialog(QDialog):
-    pass
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Add Student data")
+        self.setFixedWidth(300)
+        self.setFixedHeight(300)
+
+        layout = QVBoxLayout()
+
+        self.studentId = mainWindow.table.item(mainWindow.table.currentRow(), 0).text()
+
+        index = mainWindow.table.currentRow()
+        studentName = mainWindow.table.item(index, 1).text()
+        self.studentName = QLineEdit(studentName)
+        self.studentName.setPlaceholderText("Enter Student Name")
+        layout.addWidget(self.studentName)
+        
+        courseName = mainWindow.table.item(index, 2).text()
+        self.courseName = QComboBox()
+        courses = ["Biology", "Math", "Astronomy", "Physics"]
+        self.courseName.addItems(courses)
+        self.courseName.setCurrentText(courseName)
+        layout.addWidget(self.courseName)
+
+        mobileNumber = mainWindow.table.item(index, 3).text()
+        self.mobileNumber = QLineEdit(mobileNumber)
+        self.mobileNumber.setPlaceholderText("Enter Mobile Number")
+        layout.addWidget(self.mobileNumber)
+
+        button = QPushButton("Update")
+        button.clicked.connect(self.updateStudent)
+        layout.addWidget(button)
+
+        self.setLayout(layout)
+
+    def updateStudent(self):
+        connection = sqlite3.connect("database.db")
+        cursor = connection.cursor()
+        cursor.execute("UPDATE students SET name=?, course=?, mobile=? WHERE id=?",
+                       (self.studentName.text(),
+                        self.courseName.itemText(self.courseName.currentIndex()),
+                        self.mobileNumber.text(),
+                        self.studentId))
+        connection.commit()
+        cursor.close()
+        connection.close()
+        mainWindow.LoadTable()
 
 
 class insertDialog(QDialog):
