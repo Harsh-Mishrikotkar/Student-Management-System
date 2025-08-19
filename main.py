@@ -22,6 +22,7 @@ class MainWindow(QMainWindow):
 
         aboutAction = QAction("About", self)
         helpMenuItem.addAction(aboutAction)
+        aboutAction.triggered.connect(self.about)
 
         searchAction = QAction(QIcon("icons/search.png"), "Search", self)
         editMenuItem.addAction(searchAction)
@@ -85,6 +86,9 @@ class MainWindow(QMainWindow):
         dialog = searchDialog()
         dialog.exec()
 
+    def about(self):
+        dialog = AboutDialog()
+        dialog.exec()
 class EditDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -134,11 +138,12 @@ class EditDialog(QDialog):
         mainWindow.LoadTable()
         self.close()
         confirmationBox = QMessageBox()
-        confirmationBox.setWindowTitle("Student has been added")
+        confirmationBox.setWindowTitle("Success")
+        confirmationBox.setText("Student data has been updated successfully.")
 
 class DeleteDialog(QDialog):
-    def __init__(self, parent=None):
-        super().__init__(parent)
+    def __init__(self):
+        super().__init__()
         self.setWindowTitle("Delete Student data")
         
         layout = QGridLayout()
@@ -169,7 +174,9 @@ class DeleteDialog(QDialog):
         
         self.close()
         confirmationBox = QMessageBox()
-        confirmationBox.setWindowTitle("Student has been deleted")
+        confirmationBox.setWindowTitle("Success")
+        confirmationBox.setText("Student has been deleted successfully.")
+
 class insertDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -210,6 +217,21 @@ class insertDialog(QDialog):
         cursor.close()
         connection.close()
         mainWindow.LoadTable()
+
+
+class AboutDialog(QMessageBox):
+    def __init__(self):
+        super().__init__()
+        
+        self.setWindowTitle("About")
+        content = """
+            This is a simple Student Management System built using PyQt6 and SQLite.\n
+            It allows you to add, edit, delete, and search for student records.\n
+            Developed by Harsh Mishrikotkar, during the course of Python Programming.\n
+            Feel free to contribute or modify the code as per your needs.
+            """
+        self.setText(content)
+        
 
 class searchDialog(QDialog):
     def __init__(self):
