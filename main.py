@@ -64,7 +64,8 @@ class MainWindow(QMainWindow):
         dialog.exec()
 
     def delete(self):
-        pass
+        dialog = DeleteDialog(self)
+        dialog.exec()
     
     def LoadTable(self):
         connection = sqlite3.connect("database.db")
@@ -87,7 +88,7 @@ class MainWindow(QMainWindow):
 class EditDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Add Student data")
+        self.setWindowTitle("Edit Student data")
         self.setFixedWidth(300)
         self.setFixedHeight(300)
 
@@ -131,8 +132,44 @@ class EditDialog(QDialog):
         cursor.close()
         connection.close()
         mainWindow.LoadTable()
+        self.close()
+        confirmationBox = QMessageBox()
+        confirmationBox.setWindowTitle("Student has been added")
 
-
+class DeleteDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWindowTitle("Delete Student data")
+        
+        layout = QGridLayout()
+        confirmationLabel = QLabel("Are you sure you want to delete this student?")
+        yesButton = QPushButton("Yes")
+        noButton = QPushButton("No")
+        
+        layout.addWidget(confirmationLabel, 0, 0, 1, 2)
+        layout.addWidget(yesButton, 1, 0)
+        layout.addWidget(noButton, 1, 1)
+        self.setLayout(layout)
+        
+        yesButton.clicked.connect(self.deleteStudent)
+        noButton.clicked.connect(self.reject)
+        
+    
+    def deleteStudent(self):
+        index = mainWindow.table.currentRow()
+        studentId = mainWindow.table.item(index, 0).text()
+        
+        connection = sqlite3.connect("database.db")
+        cursor = connection.cursor()
+        cursor.execute("DELETE FROM students WHERE id=?", (studentId,))
+        connection.commit()
+        cursor.close()
+        connection.close()
+        mainWindow.LoadTable()
+        
+        self.close()
+        confirmationBox = QMessageBox()
+        confirmationBox.setWindowTitle("Student has been deleted")
 class insertDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
